@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard ติดตามการทำงานพี่เลี้ยงปลูกเพื่อเมือง</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #1a3d2b;
+    --green-mid: #2d6a4f;
+    --green-light: #52b788;
+    --green-pale: #d8f3dc;
+    --green-faint: #f0faf2;
+    --amber: #f4a261;
+    --amber-dark: #e76f51;
+    --red: #e63946;
+    --yellow: #f9c74f;
+    --gray-900: #1a1a2e;
+    --gray-700: #3d3d5c;
+    --gray-500: #6b6b8a;
+    --gray-300: #c8c8d8;
+    --gray-100: #f4f4f8;
+    --white: #ffffff;
+    --font-main: 'IBM Plex Sans Thai', 'Sarabun', sans-serif;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(26,61,43,0.10);
+    --shadow-lg: 0 8px 40px rgba(26,61,43,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-main);
+    background: var(--green-faint);
+    color: var(--gray-900);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+    color: white;
+    padding: 28px 24px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(26,61,43,0.25);
+  }
+  .header-inner { max-width: 780px; margin: 0 auto; }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    color: var(--green-pale);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+  .header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.15);
+    border-radius: 99px;
+    height: 6px;
+    margin-top: 16px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--green-light);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label {
+    margin-top: 6px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+    text-align: right;
+  }
+
+  /* MAIN */
+  .main { max-width: 780px; margin: 0 auto; padding: 24px 16px; }
+
+  /* SECTION */
+  .section {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(82,183,136,0.12);
+  }
+  .section-header {
+    background: linear-gradient(90deg, var(--green-faint), white);
+    border-bottom: 2px solid var(--green-pale);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-num {
+    background: var(--green-mid);
+    color: white;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--green-dark);
+  }
+  .section-body { padding: 20px; }
+
+  /* FIELD */
+  .field { margin-bottom: 20px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .field-label .req { color: var(--red); font-size: 14px; line-height: 1; }
+  .field-sub {
+    font-size: 12px;
+    color: var(--gray-500);
+    font-weight: 400;
+    margin-top: 2px;
+    display: block;
+  }
+
+  /* SELECT & INPUT */
+  select, input[type="text"], input[type="date"], textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 9px;
+    font-family: var(--font-main);
+    font-size: 14px;
+    color: var(--gray-900);
+    background: white;
+    outline: none;
+    transition: border 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232d6a4f' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+  select:focus, input:focus, textarea:focus {
+    border-color: var(--green-light);
+    box-shadow: 0 0 0 3px rgba(82,183,136,0.18);
+  }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+  /* RATING SCALE */
+  .rating-item {
+    border: 1.5px solid var(--gray-100);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+    background: var(--gray-100);
+    transition: border 0.2s;
+  }
+  .rating-item:last-child { margin-bottom: 0; }
+  .rating-item.has-value { border-color: var(--green-light); background: var(--green-faint); }
+  .rating-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .rating-label span.code {
+    color: var(--green-mid);
+    font-weight: 700;
+    font-size: 12px;
+    background: var(--green-pale);
+    padding: 2px 7px;
+    border-radius: 5px;
+    margin-right: 6px;
+  }
+  .rating-scale {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .rating-btn {
+    flex: 1;
+    min-width: 44px;
+    max-width: 80px;
+    padding: 8px 4px;
+    border: 2px solid var(--gray-300);
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    text-align: center;
+    font-family: var(--font-main);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gray-500);
+    transition: all 0.15s;
+    line-height: 1;
+  }
+  .rating-btn:hover { border-color: var(--green-light); color: var(--green-dark); background: var(--green-faint); }
+  .rating-btn.selected-1 { background: #ffccd5; border-color: var(--red); color: var(--red); }
+  .rating-btn.selected-2 { background: #ffe5cc; border-color: var(--amber-dark); color: var(--amber-dark); }
+  .rating-btn.selected-3 { background: #fff3cc; border-color: #d4a017; color: #d4a017; }
+  .rating-btn.selected-4 { background: #d0f0e0; border-color: var(--green-mid); color: var(--green-mid); }
+  .rating-btn.selected-5 { background: var(--green-pale); border-color: var(--green-dark); color: var(--green-dark); }
+  .rating-desc {
+    font-size: 11px;
+    color: var(--gray-500);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+  .rating-desc span { display: block; padding: 1px 0; }
+
+  /* RISK TABLE */
+  .risk-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .risk-table th {
+    background: var(--green-mid);
+    color: white;
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .risk-table th:first-child { border-radius: 8px 0 0 0; }
+  .risk-table th:last-child { border-radius: 0 8px 0 0; }
+  .risk-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--gray-100);
+    vertical-align: middle;
+  }
+  .risk-table tr:last-child td { border-bottom: none; }
+  .risk-table tr:nth-child(even) td { background: var(--gray-100); }
+  .risk-level-btns { display: flex; gap: 6px; }
+  .rl-btn {
+    width: 32px; height: 32px;
+    border: 2px solid var(--gray-300);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    background: white;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .rl-btn:hover { transform: scale(1.15); }
+  .rl-btn.selected { border-width: 2.5px; transform: scale(1.1); }
+  .rl-btn.green.selected { border-color: #2d6a4f; background: #d8f3dc; }
+  .rl-btn.yellow.selected { border-color: #d4a017; background: #fff3cc; }
+  .rl-btn.red.selected { border-color: #e63946; background: #ffccd5; }
+  .risk-table input { padding: 7px 10px; font-size: 12px; border-radius: 7px; }
+
+  /* SUBMIT */
+  .submit-area { text-align: center; margin-top: 28px; }
+  .btn-submit {
+    background: linear-gradient(135deg, var(--green-mid), var(--green-dark));
+    color: white;
+    border: none;
+    padding: 15px 48px;
+    border-radius: 99px;
+    font-family: var(--font-main);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(45,106,79,0.35);
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(45,106,79,0.45); }
+  .btn-submit:active { transform: translateY(0); }
+  .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(26,61,43,0.55);
+    backdrop-filter: blur(4px);
+    z-index: 999;
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 20px;
+    padding: 36px 32px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .modal-icon { font-size: 52px; margin-bottom: 16px; }
+  .modal h2 { font-size: 20px; color: var(--green-dark); margin-bottom: 10px; }
+  .modal p { font-size: 14px; color: var(--gray-500); line-height: 1.7; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-close-modal {
+    padding: 10px 28px;
+    border-radius: 99px;
+    border: 2px solid var(--green-light);
+    background: white;
+    color: var(--green-dark);
+    font-family: var(--font-main);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-close-modal:hover { background: var(--green-faint); }
+  .btn-sheet-link {
+    padding: 10px 28px;
+    border-radius: 99px;
+    border: none;
+    background: var(--green-mid);
+    color: white;
+    font-family: var(--font-main);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn-sheet-link:hover { background: var(--green-dark); }
+
+  /* SETUP SHEET MODAL */
+  .setup-modal {
+    background: white;
+    border-radius: 20px;
+    padding: 36px 32px;
+    max-width: 520px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .setup-modal h2 { font-size: 18px; color: var(--green-dark); margin-bottom: 8px; }
+  .setup-modal p { font-size: 13px; color: var(--gray-500); line-height: 1.7; margin-bottom: 16px; }
+  .setup-modal label { font-size: 13px; font-weight: 600; color: var(--gray-700); display: block; margin-bottom: 6px; }
+  .setup-modal input { font-size: 13px; }
+  .setup-hint { font-size: 11.5px; color: var(--gray-500); margin-top: 6px; line-height: 1.6; }
+  .setup-hint code { background: var(--gray-100); padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+  .btn-primary {
+    width: 100%;
+    padding: 12px;
+    background: var(--green-mid);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font-main);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--green-dark); }
+
+  /* LOADING */
+  .loading-spinner {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 3px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* GEAR ICON */
+  .settings-btn {
+    position: fixed;
+    bottom: 20px; right: 20px;
+    width: 48px; height: 48px;
+    background: var(--green-mid);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    z-index: 50;
+  }
+  .settings-btn:hover { background: var(--green-dark); transform: scale(1.08); }
+
+  /* RESPONSIVE */
+  @media (max-width: 500px) {
+    .header h1 { font-size: 17px; }
+    .rating-scale { gap: 5px; }
+    .rating-btn { font-size: 14px; padding: 7px 3px; }
+  }
+</style>
+</head>
+<body>
+
+
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successOverlay">
+  <div class="modal">
+    <div class="modal-icon">✅</div>
+    <h2>ส่งข้อมูลสำเร็จ!</h2>
+    <p>บันทึกข้อมูลลง Google Sheets เรียบร้อยแล้ว<br>คุณสามารถกรอกข้อมูลชุมชนถัดไปได้เลย</p>
+    <div class="modal-actions">
+      <button class="btn-close-modal" onclick="resetForm()">กรอกใหม่</button>
+      <a id="sheetLink" href="#" target="_blank" class="btn-sheet-link">📊 เปิด Sheet</a>
+    </div>
+  </div>
+</div>
+
+<!-- ERROR MODAL -->
+<div class="modal-overlay" id="errorOverlay">
+  <div class="modal">
+    <div class="modal-icon">⚠️</div>
+    <h2>เกิดข้อผิดพลาด</h2>
+    <p id="errorMsg">ไม่สามารถส่งข้อมูลได้ กรุณาตรวจสอบการตั้งค่า</p>
+    <div class="modal-actions">
+      <button class="btn-close-modal" onclick="document.getElementById('errorOverlay').classList.remove('show')">ปิด</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-badge">ปลูกเพื่อเมือง · Dashboard</div>
+    <h1>ติดตามการทำงานพี่เลี้ยงโครงการย่อย</h1>
+    <p>กรอกข้อมูลประจำเดือน เพื่อติดตามความก้าวหน้าของชุมชน</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">0%</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- PART 1: ข้อมูลพื้นฐาน -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-title">ข้อมูลพื้นฐาน</div>
+    </div>
+    <div class="section-body">
+
+      <div class="field">
+        <div class="field-label">เดือนที่ส่งรายงาน <span class="req">*</span></div>
+        <select id="month" onchange="updateProgress()">
+          <option value="">-- เลือกเดือน --</option>
+          <option>พ.ค. 69</option>
+          <option>มิ.ย. 69</option>
+          <option>ก.ค. 69</option>
+          <option>ส.ค. 69</option>
+          <option>ก.ย. 69</option>
+          <option>ต.ค. 69</option>
+          <option>พ.ย. 69</option>
+          <option>ธ.ค. 69</option>
+          <option>ม.ค. 70</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <div class="field-label">ชื่อชุมชน (รหัสโครงการย่อย) <span class="req">*</span></div>
+        <select id="community" onchange="updateProgress()">
+          <option value="">-- เลือกชุมชน --</option>
+          <option value="1 - ชุมชน ก.ส.บ.พัฒนา">1 — ชุมชน ก.ส.บ.พัฒนา</option>
+          <option value="2 - ชุมชน อัมรินทร์ 3 ผัง 4">2 — ชุมชน อัมรินทร์ 3 ผัง 4</option>
+          <option value="3 - ชุมชน สหกรณ์เคหสถานบ้านมั่นคงกัลยาณมิตร">3 — ชุมชน สหกรณ์เคหสถานบ้านมั่นคงกัลยาณมิตร</option>
+          <option value="4 - ชุมชนเฟื่องฟ้าพัฒนา">4 — ชุมชนเฟื่องฟ้าพัฒนา</option>
+          <option value="5 - ชุมชนธรรมสาธิตวิลล่า">5 — ชุมชนธรรมสาธิตวิลล่า</option>
+          <option value="6 - ชุมชน สหกรณ์ปทุมธานีโมเดล จำกัด">6 — ชุมชน สหกรณ์ปทุมธานีโมเดล จำกัด</option>
+          <option value="7 - บูรพา 7">7 — บูรพา 7</option>
+          <option value="8 - ชุมชนคลองหลวงเพิ่มพูน">8 — ชุมชนคลองหลวงเพิ่มพูน</option>
+          <option value="9 - ชุมชนสหกรณ์เคหสถานฟ้าใหม่ร่วมใจ">9 — ชุมชนสหกรณ์เคหสถานฟ้าใหม่ร่วมใจ</option>
+          <option value="10 - ชุมชน สามัคคีธรรมคลองสาม">10 — ชุมชน สามัคคีธรรมคลองสาม</option>
+          <option value="11 - ชุมชนเคหสถานเมืองบางพูน">11 — ชุมชนเคหสถานเมืองบางพูน</option>
+          <option value="12 - ชุมชนสหกรณ์เคหสถานเก้ามงคลพัฒนา จำกัด">12 — ชุมชนสหกรณ์เคหสถานเก้ามงคลพัฒนา จำกัด</option>
+          <option value="13 - กลุ่มวินจักรยานยนต์รับจ้างนันทนา">13 — กลุ่มวินจักรยานยนต์รับจ้างนันทนา</option>
+          <option value="14 - ชุมชนสหกรณ์เคหสถานบ้านเกาะแก้ว จำกัด">14 — ชุมชนสหกรณ์เคหสถานบ้านเกาะแก้ว จำกัด</option>
+          <option value="15 - ชุมชนสหกรณ์เคหสถานบ้านมั่นคงบางด้วน">15 — ชุมชนสหกรณ์เคหสถานบ้านมั่นคงบางด้วน</option>
+          <option value="16 - ชุมชนเคสถานในคลองบางปลากด">16 — ชุมชนเคสถานในคลองบางปลากด</option>
+          <option value="17 - ชุมชน สหกรณ์เคหสถานชุมชนสร้างตนเอง จำกัด">17 — ชุมชน สหกรณ์เคหสถานชุมชนสร้างตนเอง จำกัด</option>
+          <option value="18 - ชุมชนคุ้มทอง">18 — ชุมชนคุ้มทอง</option>
+          <option value="19 - ชุมชนบึงพระราม 9">19 — ชุมชนบึงพระราม 9</option>
+          <option value="20 - ชุมชนทรัพย์สินใหม่">20 — ชุมชนทรัพย์สินใหม่</option>
+          <option value="21 - ชุมชนเคหะคลอง 9">21 — ชุมชนเคหะคลอง 9</option>
+          <option value="22 - ชุมชนสหกรณ์เคหสถานสามัคคีติวานนท์">22 — ชุมชนสหกรณ์เคหสถานสามัคคีติวานนท์</option>
+          <option value="23 - ชุมชนมิตรประชา">23 — ชุมชนมิตรประชา</option>
+          <option value="24 - ชุมชนบ้านมั่นคงสร้างสรรค์ นครรังสิต">24 — ชุมชนบ้านมั่นคงสร้างสรรค์ นครรังสิต</option>
+          <option value="25 - ชุมชนคลองปักหลัก">25 — ชุมชนคลองปักหลัก</option>
+          <option value="26 - ชุมชนร่มประดู่">26 — ชุมชนร่มประดู่</option>
+          <option value="27 - ชุมชนบ้านมั่นคงเจริญพัฒนา">27 — ชุมชนบ้านมั่นคงเจริญพัฒนา</option>
+          <option value="28 - ชุมชนยิ้มประยูร">28 — ชุมชนยิ้มประยูร</option>
+          <option value="29 - ชุมชนบ้านมั่นคงฟาอีส บ้านใหญ่">29 — ชุมชนบ้านมั่นคงฟาอีส บ้านใหญ่</option>
+          <option value="30 - ชุมชนหงสกุล">30 — ชุมชนหงสกุล</option>
+          <option value="31 - ศูนย์พัฒนาเด็กก่อนวัยเรียนชุมชนวัดสวัสดิ์วารีสีมาราม">31 — ศูนย์พัฒนาเด็กก่อนวัยเรียนชุมชนวัดสวัสดิ์วารีสีมาราม</option>
+          <option value="32 - ศูนย์พัฒนาเด็กเล็กชุมชนท่าน้ำน้ำสามเสน">32 — ศูนย์พัฒนาเด็กเล็กชุมชนท่าน้ำน้ำสามเสน</option>
+          <option value="33 - ศูนย์เด็กเล็กชุมชนวัดดาวดึงษาราม">33 — ศูนย์เด็กเล็กชุมชนวัดดาวดึงษาราม</option>
+          <option value="34 - ศูนย์เด็กเล็กบางปลา">34 — ศูนย์เด็กเล็กบางปลา</option>
+          <option value="35 - ศูนย์เด็กเล็กอัลเอี๊ยะติซอม">35 — ศูนย์เด็กเล็กอัลเอี๊ยะติซอม</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <div class="field-label">ชื่อพี่เลี้ยง <span class="req">*</span></div>
+        <select id="mentor" onchange="updateProgress()">
+          <option value="">-- เลือกพี่เลี้ยง --</option>
+          <option>พี่อัง</option>
+          <option>พี่น้อย</option>
+          <option>พี่ตุ่ม</option>
+          <option>พี่จา</option>
+          <option>ต้น</option>
+          <option>นิก</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <div class="field-label">วันที่กรอกข้อมูล <span class="req">*</span></div>
+        <input type="date" id="fillDate" onchange="updateProgress()" />
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PART 2: Checklist พี่เลี้ยง -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-title">Checklist ติดตามการทำงานของพี่เลี้ยงโครงการย่อย</div>
+    </div>
+    <div class="section-body">
+      <div style="background:var(--green-faint);border:1.5px solid var(--green-pale);border-radius:9px;padding:12px 16px;margin-bottom:20px;font-size:12.5px;color:var(--green-dark);line-height:1.7;">
+        <strong>เกณฑ์การให้คะแนน:</strong> 🟢 ทำแล้ว / ทำได้ดี &nbsp;|&nbsp; 🟡 กำลังทำ / บางส่วน &nbsp;|&nbsp; 🔴 ยังไม่ทำ / ยังไม่มั่นใจ
+      </div>
+
+      <div id="ratingItems2"></div>
+    </div>
+  </div>
+
+  <!-- PART 3: Checklist ผลลัพธ์ชุมชน -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-title">Checklist ติดตามผลลัพธ์ของโครงการย่อย โดยพี่เลี้ยง</div>
+    </div>
+    <div class="section-body">
+      <div id="ratingItems3"></div>
+    </div>
+  </div>
+
+  <!-- PART 4: ประเมินผลลัพธ์ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-title">ประเมินผลลัพธ์ของโครงการย่อย (คะแนนเต็ม 100 คะแนน)</div>
+    </div>
+    <div class="section-body">
+      <div style="font-size:12.5px;color:var(--gray-500);margin-bottom:18px;line-height:1.6;">พี่เลี้ยงให้คะแนนประเมินตามจริงที่เกิดขึ้นตอนทำประเมิน โดยคะแนนเต็ม 100 คะแนน</div>
+
+      <div class="field">
+        <div class="field-label">4.1 ประเมินผลลัพธ์ขั้นที่ 1 <span class="req">*</span></div>
+        <input type="number" id="result1" min="0" max="100" placeholder="0–100" onchange="updateProgress()" style="width:140px;" />
+      </div>
+      <div class="field">
+        <div class="field-label">4.2 ประเมินผลลัพธ์ขั้นที่ 2 <span class="req">*</span></div>
+        <input type="number" id="result2" min="0" max="100" placeholder="0–100" onchange="updateProgress()" style="width:140px;" />
+      </div>
+      <div class="field">
+        <div class="field-label">4.3 ประเมินผลลัพธ์ขั้นที่ 3 <span class="req">*</span></div>
+        <input type="number" id="result3" min="0" max="100" placeholder="0–100" onchange="updateProgress()" style="width:140px;" />
+      </div>
+      <div class="field">
+        <div class="field-label">4.4 ประเมินผลลัพธ์ขั้นที่ 4 <span class="req">*</span></div>
+        <input type="number" id="result4" min="0" max="100" placeholder="0–100" onchange="updateProgress()" style="width:140px;" />
+      </div>
+      <div class="field">
+        <div class="field-label">4.5 ประเมินผลลัพธ์ขั้นที่ 5 <span style="font-size:11px;color:var(--gray-500);font-weight:400;">(เฉพาะศูนย์เรียนรู้)</span></div>
+        <input type="number" id="result5" min="0" max="100" placeholder="0–100" style="width:140px;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 4.1: ความเสี่ยง -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num" style="background:var(--amber-dark);">4.1</div>
+      <div class="section-title">ความเสี่ยงโครงการ</div>
+    </div>
+    <div class="section-body" style="padding:0;">
+      <div style="padding:12px 20px 16px;font-size:12.5px;color:var(--green-dark);background:var(--green-faint);">
+        🟢 ทำได้ดี ไม่เสี่ยง &nbsp;|&nbsp; 🟡 เริ่มเสี่ยง &nbsp;|&nbsp; 🔴 เสี่ยงสูง
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="risk-table">
+          <thead>
+            <tr>
+              <th style="width:35%">ความเสี่ยง</th>
+              <th style="width:20%">ระดับความเสี่ยง</th>
+              <th>แผนพัฒนา/แก้ไข</th>
+            </tr>
+          </thead>
+          <tbody id="riskTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 5: ทบทวนตนเอง -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div class="section-title">การทบทวนตนเอง และแผนการพัฒนาของพี่เลี้ยง</div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <div class="field-label">เดือนนี้สิ่งที่ทำได้ดีคืออะไร <span class="req">*</span></div>
+        <textarea id="q1" placeholder="เล่าถึงสิ่งที่ทำได้ดีในเดือนนี้..." onchange="updateProgress()"></textarea>
+      </div>
+      <div class="field">
+        <div class="field-label">ความท้าทายหรือจุดติดขัดคืออะไร <span class="req">*</span></div>
+        <textarea id="q2" placeholder="ระบุความท้าทายที่พบ..." onchange="updateProgress()"></textarea>
+      </div>
+      <div class="field">
+        <div class="field-label">ชุมชนกำลังเรียนรู้อะไรจากการทำงานร่วมกัน <span class="req">*</span></div>
+        <textarea id="q3" placeholder="สะท้อนการเรียนรู้ของชุมชน..." onchange="updateProgress()"></textarea>
+      </div>
+      <div class="field">
+        <div class="field-label">เดือนหน้าจะปรับอะไร <span class="req">*</span></div>
+        <textarea id="q4" placeholder="แผนการปรับปรุงในเดือนหน้า..." onchange="updateProgress()"></textarea>
+      </div>
+      <div class="field">
+        <div class="field-label">สิ่งที่ยังไม่มั่นใจหรืออยากพัฒนาเพิ่มคืออะไร ต้องการการสนับสนุนหรือ Coaching เรื่องใด</div>
+        <textarea id="q5" placeholder="ระบุเรื่องที่ต้องการสนับสนุน..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="submit-area">
+    <button class="btn-submit" id="submitBtn" onclick="submitForm()">📤 ส่งข้อมูล</button>
+  </div>
+
+</div>
+
+<script>
+// ============ DATA DEFINITIONS ============
+
+const ratingDefs2 = [
+  { id: "r2_1", code: "2.1", label: "พี่เลี้ยงมีความเข้าใจ เป้าหมาย วัตถุประสงค์ งบประมาณ และตัวชี้วัดของโครงการเป็นอย่างดี", descs: ["ยังไม่เข้าใจภาพรวมโครงการ","เข้าใจบางส่วน ยังสับสนตัวชี้วัดหรือเป้าหมาย","เข้าใจและอธิบายได้ระดับพื้นฐาน","เข้าใจชัดและเชื่อมโยงกับงานภาคสนามได้","เข้าใจเชิงระบบ ใช้กำกับงานและอธิบายให้ผู้อื่นเข้าใจได้"] },
+  { id: "r2_2", code: "2.2", label: "พี่เลี้ยงมีแผนปฏิบัติงาน ติดตามผลการดำเนินงาน และการหนุนเสริมโครงการย่อยที่ชัดเจนและเป็นระบบ", descs: ["ยังไม่มีแผนชัด","มีแผนคร่าวๆ","วางแผนและติดตามได้บางส่วน","มีแผนและติดตามเป็นระบบ","ใช้ข้อมูลและปรับแผนตามสถานการณ์ได้"] },
+  { id: "r2_3", code: "2.3", label: "พี่เลี้ยงได้ถ่ายทอดความรู้ด้านการบริหารจัดการโครงการ และความเข้าใจเกี่ยวกับการเงิน–บัญชีของโครงการย่อย", descs: ["ยังไม่มั่นใจในการถ่ายทอด","ถ่ายทอดได้แต่ยังไม่เป็นระบบ","ถ่ายทอดพื้นฐานได้","ถ่ายทอดพร้อมฝึกปฏิบัติได้","ช่วยให้ชุมชนนำไปใช้ได้จริง"] },
+  { id: "r2_4", code: "2.4", label: "พี่เลี้ยงพัฒนาช่องทางการสื่อสาร และการประสานงานกับคณะทำงานโครงการย่อย", descs: ["ยังมีข้อจำกัดมาก","สื่อสารได้บางส่วน","สื่อสารงานพื้นฐานได้","ประสานงานได้ต่อเนื่อง","สร้างความร่วมมือและระบบสื่อสารได้"] },
+  { id: "r2_5", code: "2.5", label: "พี่เลี้ยงจัดเวทีคลี่โครงการ", descs: ["ยังไม่มั่นใจจัดเวที","จัดได้แต่ยังเป็นการบอกข้อมูล","เริ่มชวนคุยและรับฟัง","ชวนวิเคราะห์และสร้างการมีส่วนร่วมได้","เวทีช่วยให้ชุมชนเกิดความเป็นเจ้าของงาน"] },
+  { id: "r2_6", code: "2.6", label: "พี่เลี้ยงคืนข้อมูล Baseline และสะท้อนข้อมูลสำคัญให้กับชุมชน", descs: ["ยังไม่มั่นใจใช้ข้อมูล","คืนข้อมูลแบบรายงานข้อมูล","อธิบายข้อมูลพื้นฐานได้","ช่วยให้ชุมชนเข้าใจสถานการณ์ได้","ใช้ข้อมูลสร้างการตัดสินใจร่วมได้"] },
+  { id: "r2_7", code: "2.7", label: "พี่เลี้ยงจัดเวทีติดตามผลลัพธ์เพื่อพัฒนางานโครงการย่อย (ARE) ครั้งที่ 1", descs: ["ยังไม่มั่นใจใช้ ARE","ใช้บ้างแต่ยังนำคำตอบ","ชวนสะท้อนงานได้บางส่วน","ใช้คำถามและช่วยวิเคราะห์ได้","ทำให้ ARE เป็นกระบวนการเรียนรู้ของทีม"] },
+  { id: "r2_71", code: "2.7.1", label: "พี่เลี้ยงติดตามผลการทำงานตามแผนงานหลังจัดเวที (ARE) ครั้งที่ 1", descs: ["ยังไม่ต่อเนื่อง","ติดตามเฉพาะเมื่อมีปัญหา","ติดตามได้บางส่วน","ติดตามตามแผน","ใช้ข้อมูลติดตามและช่วยปรับงานได้"] },
+  { id: "r2_8", code: "2.8", label: "พี่เลี้ยงจัดเวทีติดตามผลลัพธ์เพื่อพัฒนางานโครงการย่อย (ARE) ครั้งที่ 2", descs: ["ยังไม่มั่นใจใช้ ARE","ใช้บ้างแต่ยังนำคำตอบ","ชวนสะท้อนงานได้บางส่วน","ใช้คำถามและช่วยวิเคราะห์ได้","ทำให้ ARE เป็นกระบวนการเรียนรู้ของทีม"] },
+  { id: "r2_81", code: "2.8.1", label: "พี่เลี้ยงติดตามผลการทำงานตามแผนงานหลังจัดเวที (ARE) ครั้งที่ 2", descs: ["ยังไม่ต่อเนื่อง","ติดตามเฉพาะเมื่อมีปัญหา","ติดตามได้บางส่วน","ติดตามตามแผน","ใช้ข้อมูลติดตามและช่วยปรับงานได้"] },
+  { id: "r2_9", code: "2.9", label: "พี่เลี้ยงจัดเวทีติดตามผลลัพธ์เพื่อพัฒนางานโครงการย่อย (ARE) ครั้งที่ 3", descs: ["ยังไม่มั่นใจใช้ ARE","ใช้บ้างแต่ยังนำคำตอบ","ชวนสะท้อนงานได้บางส่วน","ใช้คำถามและช่วยวิเคราะห์ได้","ทำให้ ARE เป็นกระบวนการเรียนรู้ของทีม"] },
+  { id: "r2_91", code: "2.9.1", label: "พี่เลี้ยงติดตามผลการทำงานตามแผนงานหลังจัดเวที (ARE) ครั้งที่ 3", descs: ["ยังไม่ต่อเนื่อง","ติดตามเฉพาะเมื่อมีปัญหา","ติดตามได้บางส่วน","ติดตามตามแผน","ใช้ข้อมูลติดตามและช่วยปรับงานได้"] },
+  { id: "r2_10", code: "2.10", label: "พี่เลี้ยงจัดเวทีติดตามผลลัพธ์เพื่อพัฒนางานโครงการย่อย (ARE) ครั้งที่ 4", descs: ["ยังไม่มั่นใจใช้ ARE","ใช้บ้างแต่ยังนำคำตอบ","ชวนสะท้อนงานได้บางส่วน","ใช้คำถามและช่วยวิเคราะห์ได้","ทำให้ ARE เป็นกระบวนการเรียนรู้ของทีม"] },
+  { id: "r2_101", code: "2.10.1", label: "พี่เลี้ยงติดตามผลการทำงานตามแผนงานหลังจัดเวที (ARE) ครั้งที่ 4", descs: ["ยังไม่ต่อเนื่อง","ติดตามเฉพาะเมื่อมีปัญหา","ติดตามได้บางส่วน","ติดตามตามแผน","ใช้ข้อมูลติดตามและช่วยปรับงานได้"] },
+  { id: "r2_11", code: "2.11", label: "พี่เลี้ยงถอดบทเรียน เก็บเกี่ยวผลลัพธ์ของโครงการย่อยที่เกิดขึ้น", descs: ["ยังไม่มั่นใจถอดบทเรียน","ถอดแบบเล่ากิจกรรม","เห็นบทเรียนพื้นฐาน","วิเคราะห์ปัจจัยสำเร็จ/ปัญหาได้","สกัดองค์ความรู้และใช้ต่อยอดงานได้"] },
+  { id: "r2_12", code: "2.12", label: "พี่เลี้ยงถ่ายทอดความรู้ และการหนุนเสริมความรอบรู้ด้านสุขภาพ (HL Coaching)", descs: ["ยังไม่มั่นใจเรื่อง HL","เชื่อมโยงได้บางส่วน","ถ่ายทอดพื้นฐานได้","ใช้ HL ออกแบบกิจกรรมได้","เป็นแบบอย่างและโค้ช HL ได้"] },
+  { id: "r2_13", code: "2.13", label: "พี่เลี้ยงถ่ายทอดความรู้ และการหนุนเสริมความรอบรู้ด้านการเงิน (FL Coaching)", descs: ["ยังไม่มั่นใจเรื่อง FL","อธิบายได้บางส่วน","ถ่ายทอดพื้นฐานได้","ใช้ข้อมูลการเงินช่วยชุมชนได้","เชื่อม FL กับเศรษฐกิจฐานรากได้"] },
+  { id: "r2_14", code: "2.14", label: "พี่เลี้ยงติดตามการเงิน เช็คความถูกต้อง และกรอกรายละเอียดลงใน Excel", descs: ["ยังไม่มั่นใจ","ทำได้แต่ผิดพลาดบ่อย","กรอกข้อมูลพื้นฐานได้","ข้อมูลถูกต้องและทันเวลา","วิเคราะห์ข้อมูลและแจ้งเตือนความเสี่ยงได้"] },
+];
+
+const ratingDefs3 = [
+  { id: "r3_1", code: "3.1", label: "เกิดคณะทำงานโครงการย่อยที่มีความเข้าใจเป้าหมาย แผนงาน และตัวชี้วัดของโครงการ", descs: ["คณะทำงานยังไม่เข้าใจเป้าหมายและตัวชี้วัด พี่เลี้ยงอธิบายแทนตลอด","เข้าใจบางส่วน ยังสับสนเรื่องแผนหรือบทบาท","เข้าใจภาพรวมและเริ่มอธิบายได้บางส่วน","เข้าใจร่วมกันชัดเจน เชื่อมโยงงานกับเป้าหมายได้","คณะทำงานอธิบายเป้าหมาย ตัวชี้วัด และใช้กำกับงานเองได้"] },
+  { id: "r3_2", code: "3.2", label: "คณะทำงานโครงการย่อยมีการแบ่งบทบาทหน้าที่การทำงานที่ชัดเจน และมีการติดตามการทำหน้าที่", descs: ["ยังไม่แบ่งบทบาท หรือพี่เลี้ยงทำแทน","เริ่มแบ่งงานแต่ไม่ชัดเจน","มีบทบาทหน้าที่พอสมควร ติดตามบ้าง","แบ่งงานชัด มีผู้รับผิดชอบและติดตามจริง","ทีมทำงานเป็นระบบ ช่วยกันติดตามและปรับบทบาทได้เอง"] },
+  { id: "r3_3", code: "3.3", label: "คณะทำงานโครงการย่อยมีแผนการทำงานของโครงการภาพที่ชัดเจน พร้อมมีการติดตามผลการทำงานอย่างต่อเนื่อง 3, 6, 9 และ 12 เดือน", descs: ["ไม่มีแผนหรือพี่เลี้ยงเขียนให้","มีแผนคร่าวๆ แต่ยังไม่ใช้จริง","มีแผนและเริ่มติดตามบางส่วน","ใช้แผนกำกับงานและทบทวนต่อเนื่อง","ชุมชนวางแผน ปรับแผน และใช้ข้อมูลประกอบการตัดสินใจได้เอง"] },
+  { id: "r3_4", code: "3.4", label: "คณะทำงานโครงการย่อยมีการประชุมทีมอย่างต่อเนื่อง เพื่อวางแผนงานรายเดือน และการตามตามผลการทำงานรายเดือน", descs: ["ไม่ประชุมหรือประชุมเฉพาะเมื่อมีปัญหา","ประชุมบ้างแต่ไม่สม่ำเสมอ","ประชุมค่อนข้างต่อเนื่อง มีการสื่อสารพื้นฐาน","ประชุมสม่ำเสมอ มีการติดตามมติ","มีวัฒนธรรมการสื่อสารและเรียนรู้ร่วมกันในทีม"] },
+  { id: "r3_5", code: "3.5", label: "คณะทำงานโครงการย่อยสามารถบริหารงบประมาณโครงการได้ดี การจัดการเอกสารการเงินที่ถูกต้อง", descs: ["เอกสารไม่ครบ ไม่เข้าใจงบประมาณ","เริ่มจัดการได้แต่ยังผิดพลาดมาก","จัดการได้ระดับพื้นฐาน ยังต้องตรวจแก้","เอกสารถูกต้อง เข้าใจการใช้จ่าย","ทีมบริหารงบประมาณและตรวจสอบกันเองได้"] },
+  { id: "r3_6", code: "3.6", label: "คณะทำงานโครงการย่อยมีการจดบันทึกข้อมูล รายละเอียดกิจกรรมของโครงการอย่างต่อเนื่อง", descs: ["ไม่มีข้อมูลหรือไม่ใช้ข้อมูล","เริ่มเก็บข้อมูลแต่ไม่ต่อเนื่อง","เก็บข้อมูลได้บางส่วนและเริ่มใช้","ใช้ข้อมูลติดตามงานและปรับปรุงงาน","เห็นคุณค่าข้อมูลและใช้วิเคราะห์ตัดสินใจได้เอง"] },
+  { id: "r3_7", code: "3.7", label: "คณะทำงานโครงการย่อยมีการจดบันทึกข้อมูลผลลิต การกระจายผลผลิต การลดค่าใช้จ่ายอย่างต่อเนื่อง", descs: ["ไม่มีข้อมูลหรือไม่ใช้ข้อมูล","เริ่มเก็บข้อมูลแต่ไม่ต่อเนื่อง","เก็บข้อมูลได้บางส่วนและเริ่มใช้","ใช้ข้อมูลติดตามงานและปรับปรุงงาน","เห็นคุณค่าข้อมูลและใช้วิเคราะห์ตัดสินใจได้เอง"] },
+  { id: "r3_8", code: "3.8", label: "คณะทำงานสามารถออกแบบและสร้างกิจกรรมสร้างสุขภาพให้กับกลุ่มเป้าหมายได้", descs: ["กิจกรรมยังไม่เกิดหรือเกิดจากพี่เลี้ยงเป็นหลัก","เริ่มจัดกิจกรรมแต่ยังไม่ต่อเนื่อง","กิจกรรมเกิดขึ้นและชุมชนมีส่วนร่วม","ชุมชนออกแบบและจัดกิจกรรมได้","ชุมชนต่อยอดกิจกรรมและเชื่อมทรัพยากรเองได้"] },
+  { id: "r3_9", code: "3.9", label: "คณะทำงานสามารถออกแบบกิจกรรม HL + FL ให้กลุ่มเป้าหมายได้", descs: ["ยังไม่เกิดกิจกรรม","เริ่มจัดโดยพึ่งพาคนนอก","จัดได้บางส่วน","ออกแบบและดำเนินกิจกรรมได้","พัฒนากิจกรรมต่อยอดและขยายผลได้"] },
+  { id: "r3_10", code: "3.10", label: "ระดับการพึ่งตนเองของคณะทำงาน", descs: ["พึ่งพาพี่เลี้ยงเกือบทั้งหมด","เริ่มทำเองบางเรื่อง","ทำงานได้บางส่วนแต่ยังต้องหนุนเสริม","ทำงานได้ด้วยตนเองค่อนข้างมาก","ขับเคลื่อนงาน วางแผน และแก้ปัญหาได้เองอย่างมั่นใจ"] },
+];
+
+const riskItems = [
+  "ไม่มีแผนการทำงาน",
+  "ไม่มีประชุม ไม่บริหารจัดการ",
+  "ข้อมูลไม่อัปเดต",
+  "งบประมาณมีความเสี่ยง",
+  "ปลูกผักไม่ได้",
+  "กิจกรรมไม่ต่อเนื่อง ไม่ทำตามแผนงาน",
+  "พี่เลี้ยงไม่ติดตาม"
+];
+
+// ============ STATE ============
+let ratings2 = {}, ratings3 = {}, riskLevels = {}, riskPlans = {};
+const scriptUrl = 'https://script.google.com/macros/s/AKfycbwe7Tw7K7vmUsst-jq39XCl9Oq3rkDhSI7cXoDxQSCHJO2ktelOjgNd3iTPMxGW1lIW/exec';
+let sheetUrl = '';
+
+// ============ RENDER ============
+function renderRatingItems(defs, containerId, stateObj) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = defs.map(item => `
+    <div class="rating-item" id="wrap_${item.id}">
+      <div class="rating-label"><span class="code">${item.code}</span>${item.label}</div>
+      <div class="rating-scale">
+        ${[1,2,3,4,5].map(n => `<button class="rating-btn" id="btn_${item.id}_${n}" onclick="setRating('${item.id}',${n},'${containerId === 'ratingItems2' ? '2' : '3'}')">${n}</button>`).join('')}
+      </div>
+      <div class="rating-desc">
+        ${item.descs.map((d,i) => `<span><strong>${i+1}</strong> = ${d}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderRiskTable() {
+  const tbody = document.getElementById('riskTableBody');
+  tbody.innerHTML = riskItems.map((risk, i) => `
+    <tr>
+      <td style="font-size:13px;font-weight:500;">${risk}</td>
+      <td>
+        <div class="risk-level-btns">
+          <button class="rl-btn green" id="rl_${i}_g" onclick="setRisk(${i},'🟢')" title="ทำได้ดี ไม่เสี่ยง">🟢</button>
+          <button class="rl-btn yellow" id="rl_${i}_y" onclick="setRisk(${i},'🟡')" title="เริ่มเสี่ยง">🟡</button>
+          <button class="rl-btn red" id="rl_${i}_r" onclick="setRisk(${i},'🔴')" title="เสี่ยงสูง">🔴</button>
+        </div>
+      </td>
+      <td><input type="text" id="rp_${i}" placeholder="ระบุแผน..." oninput="riskPlans[${i}]=this.value" /></td>
+    </tr>
+  `).join('');
+}
+
+function setRating(id, val, section) {
+  const stateObj = section === '2' ? ratings2 : ratings3;
+  stateObj[id] = val;
+  const defs = section === '2' ? ratingDefs2 : ratingDefs3;
+  [1,2,3,4,5].forEach(n => {
+    const btn = document.getElementById(`btn_${id}_${n}`);
+    btn.className = 'rating-btn' + (n === val ? ` selected-${n}` : '');
+  });
+  const wrap = document.getElementById(`wrap_${id}`);
+  wrap.classList.toggle('has-value', val > 0);
+  updateProgress();
+}
+
+function setRisk(i, val) {
+  riskLevels[i] = val;
+  ['g','y','r'].forEach(c => {
+    const btn = document.getElementById(`rl_${i}_${c}`);
+    const emoji = c==='g'?'🟢':c==='y'?'🟡':'🔴';
+    btn.classList.toggle('selected', val === emoji);
+    btn.classList.toggle(c==='g'?'green':c==='y'?'yellow':'red', val === emoji);
+  });
+}
+
+// ============ PROGRESS ============
+function updateProgress() {
+  const required = [
+    document.getElementById('month').value,
+    document.getElementById('community').value,
+    document.getElementById('mentor').value,
+    document.getElementById('fillDate').value,
+    document.getElementById('result1').value,
+    document.getElementById('result2').value,
+    document.getElementById('result3').value,
+    document.getElementById('result4').value,
+    document.getElementById('q1').value.trim(),
+    document.getElementById('q2').value.trim(),
+    document.getElementById('q3').value.trim(),
+    document.getElementById('q4').value.trim(),
+  ];
+  const filled = required.filter(Boolean).length;
+  const ratingTotal = ratingDefs2.length + ratingDefs3.length;
+  const ratingFilled = Object.keys(ratings2).length + Object.keys(ratings3).length;
+  const total = required.length + ratingTotal;
+  const done = filled + ratingFilled;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = pct + '% สมบูรณ์';
+}
+
+// ============ SUBMIT ============
+async function submitForm() {
+  // Validate required
+  const month = document.getElementById('month').value;
+  const community = document.getElementById('community').value;
+  const mentor = document.getElementById('mentor').value;
+  const fillDate = document.getElementById('fillDate').value;
+  const q1 = document.getElementById('q1').value.trim();
+  const q2 = document.getElementById('q2').value.trim();
+  const q3 = document.getElementById('q3').value.trim();
+  const q4 = document.getElementById('q4').value.trim();
+
+  if (!month || !community || !mentor || !fillDate || !q1 || !q2 || !q3 || !q4) {
+    alert('กรุณากรอกข้อมูลที่จำเป็นให้ครบ (ช่องที่มีเครื่องหมาย *)');
+    return;
+  }
+
+  // Build data object
+  const data = {
+    timestamp: new Date().toISOString(),
+    เดือน: month,
+    ชุมชน: community,
+    พี่เลี้ยง: mentor,
+    วันที่กรอก: fillDate,
+  };
+
+  ratingDefs2.forEach(d => { data[`${d.code}_${d.label.substring(0,20)}`] = ratings2[d.id] || ''; });
+  ratingDefs3.forEach(d => { data[`${d.code}_${d.label.substring(0,20)}`] = ratings3[d.id] || ''; });
+
+  data['ผลลัพธ์ขั้น1'] = document.getElementById('result1').value || '';
+  data['ผลลัพธ์ขั้น2'] = document.getElementById('result2').value || '';
+  data['ผลลัพธ์ขั้น3'] = document.getElementById('result3').value || '';
+  data['ผลลัพธ์ขั้น4'] = document.getElementById('result4').value || '';
+  data['ผลลัพธ์ขั้น5_ศูนย์เรียนรู้'] = document.getElementById('result5').value || '';
+
+  riskItems.forEach((r, i) => {
+    data[`ความเสี่ยง_${r}`] = riskLevels[i] || '';
+    data[`แผนแก้ไข_${r}`] = document.getElementById(`rp_${i}`)?.value || '';
+  });
+
+  data['สิ่งที่ทำได้ดี'] = q1;
+  data['ความท้าทาย'] = q2;
+  data['ชุมชนกำลังเรียนรู้'] = q3;
+  data['เดือนหน้าจะปรับ'] = q4;
+  data['ต้องการสนับสนุน'] = document.getElementById('q5').value.trim();
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span>กำลังส่งข้อมูล...';
+
+  try {
+    await fetch(scriptUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    btn.disabled = false;
+    btn.textContent = '📤 ส่งข้อมูล';
+    document.getElementById('successOverlay').classList.add('show');
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = '📤 ส่งข้อมูล';
+    document.getElementById('errorMsg').textContent = 'เกิดข้อผิดพลาด: ' + err.message;
+    document.getElementById('errorOverlay').classList.add('show');
+  }
+}
+
+function resetForm() {
+  document.getElementById('successOverlay').classList.remove('show');
+  document.getElementById('month').value = '';
+  document.getElementById('community').value = '';
+  document.getElementById('mentor').value = '';
+  document.getElementById('fillDate').value = '';
+  document.getElementById('result1').value = '';
+  document.getElementById('result2').value = '';
+  document.getElementById('result3').value = '';
+  document.getElementById('result4').value = '';
+  document.getElementById('result5').value = '';
+  document.getElementById('q1').value = '';
+  document.getElementById('q2').value = '';
+  document.getElementById('q3').value = '';
+  document.getElementById('q4').value = '';
+  document.getElementById('q5').value = '';
+  ratings2 = {}; ratings3 = {}; riskLevels = {}; riskPlans = {};
+  renderRatingItems(ratingDefs2, 'ratingItems2', ratings2);
+  renderRatingItems(ratingDefs3, 'ratingItems3', ratings3);
+  renderRiskTable();
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============ INIT ============
+document.addEventListener('DOMContentLoaded', () => {
+  renderRatingItems(ratingDefs2, 'ratingItems2', ratings2);
+  renderRatingItems(ratingDefs3, 'ratingItems3', ratings3);
+  renderRiskTable();
+
+  // Set today's date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('fillDate').value = today;
+
+  updateProgress();
+});
+</script>
+</body>
+</html>
